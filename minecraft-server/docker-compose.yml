@@ -1,0 +1,42 @@
+services:
+  minecraft:
+    image: itzg/minecraft-server:latest
+    container_name: papermc-test
+    restart: unless-stopped
+    ports:
+      - "25565:25565"   # Minecraft гравці
+      - "25575:25575"   # RCON (для Django)
+      - "4567:4567"     # SkinsRestorer API
+    environment:
+      # --- Основні налаштування ---
+      EULA: "TRUE"
+      TYPE: "PAPER"
+      VERSION: "1.20.4"
+      MEMORY: "2G"
+      
+      # --- Режим сервера ---
+      ONLINE_MODE: "FALSE"       # FALSE = приймає піратські клієнти (для тестів)
+      DIFFICULTY: "peaceful"
+      MAX_PLAYERS: "10"
+      MOTD: "MC Skin Shop - Test Server"
+      
+      # --- RCON (головне для Django інтеграції) ---
+      ENABLE_RCON: "TRUE"
+      RCON_PORT: "25575"
+      RCON_PASSWORD: "skinshop_rcon_pass"
+      
+      # --- Автоматично завантажити плагіни ---
+      MODRINTH_PROJECTS: "skinsrestorer"
+      
+    volumes:
+      - ./data:/data
+      - ./plugins:/data/plugins
+      - ./config:/data/config
+    
+    # Healthcheck — чекаємо поки сервер запуститься
+    healthcheck:
+      test: mc-health
+      start_period: 3m
+      interval: 30s
+      timeout: 10s
+      retries: 3
